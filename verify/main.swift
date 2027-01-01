@@ -92,7 +92,14 @@ StreamProxy.shared.makePlaybackURL(remoteURL: "http://127.0.0.1:18923/test.m3u8"
     }.resume()
 }
 
-if sem.wait(timeout: .now() + 30) == .timedOut {
+let deadline = Date().addingTimeInterval(30)
+var timedOut = false
+while sem.wait(timeout: .now()) == .timedOut {
+    if Date() >= deadline { timedOut = true; break }
+    RunLoop.main.run(until: Date().addingTimeInterval(0.05))
+}
+if timedOut {
+    print("FAIL: StreamProxy integration test timed out; results so far:", proxyResults)
     failures.append("StreamProxy integration test timed out")
 } else {
     for r in proxyResults {

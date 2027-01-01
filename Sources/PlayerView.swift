@@ -206,13 +206,14 @@ private struct NativePlayerVC: UIViewControllerRepresentable {
         let vc = AVPlayerViewController()
         vc.player = player
         vc.showsPlaybackControls = true
-        vc.videoGravity = .resizeAspect
+        vc.videoGravity = .resizeAspectFill
         vc.allowsPictureInPicturePlayback = true
         vc.canStartPictureInPictureAutomaticallyFromInline = true
         return vc
     }
     func updateUIViewController(_ vc: AVPlayerViewController, context: Context) {
         if vc.player !== player { vc.player = player }
+        vc.videoGravity = .resizeAspectFill
     }
 }
 
@@ -268,31 +269,35 @@ struct PlayerScreen: View {
             VStack {
                 HStack(spacing: 10) {
                     Button { close() } label: {
-                        Image(systemName: "chevron.down").font(.system(size: 16, weight: .bold)).foregroundColor(.white)
-                            .frame(width: 36, height: 36).background(Color.black.opacity(0.5), in: Circle())
+                        Image(systemName: "chevron.down").font(.system(size: 14, weight: .bold)).foregroundColor(.white.opacity(0.92))
+                            .frame(width: 32, height: 32).background(Color.black.opacity(0.32), in: Circle())
                     }
-                    Text(vm.currentTitle).font(.system(size: 13, weight: .semibold)).foregroundColor(.white).lineLimit(1)
-                        .padding(.horizontal, 10).padding(.vertical, 7)
-                        .background(Color.black.opacity(0.42), in: Capsule())
                     Spacer()
                     if detail.playableEpisodes.count > 1 {
                         Button { vm.stepEpisode(-1) } label: {
-                            Image(systemName: "backward.end.fill").font(.system(size: 14)).foregroundColor(.white)
-                                .frame(width: 36, height: 36).background(Color.black.opacity(0.5), in: Circle())
+                            Image(systemName: "backward.end.fill").font(.system(size: 12)).foregroundColor(.white.opacity(0.92))
+                                .frame(width: 32, height: 32).background(Color.black.opacity(0.32), in: Circle())
                         }
                         Button { vm.stepEpisode(1) } label: {
-                            Image(systemName: "forward.end.fill").font(.system(size: 14)).foregroundColor(.white)
-                                .frame(width: 36, height: 36).background(Color.black.opacity(0.5), in: Circle())
+                            Image(systemName: "forward.end.fill").font(.system(size: 12)).foregroundColor(.white.opacity(0.92))
+                                .frame(width: 32, height: 32).background(Color.black.opacity(0.32), in: Circle())
                         }
                     }
                 }
                 .padding(.horizontal, 14)
+                .padding(.top, 6)
                 Spacer()
             }
         }
         .statusBarHidden(true)
-        .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
+        .onAppear {
+            UIApplication.shared.isIdleTimerDisabled = true
+            let mask: UIInterfaceOrientationMask = detail.aspect >= 1.2 ? .landscape : .portrait
+            OrientationController.apply(mask)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { OrientationController.apply(mask) }
+        }
         .onDisappear {
+            OrientationController.apply(.portrait)
             UIApplication.shared.isIdleTimerDisabled = false
             vm.saveProgressNow()
             vm.cleanupPlayer()

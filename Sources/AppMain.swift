@@ -2,6 +2,7 @@ import SwiftUI
 
 @main
 struct Video91App: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var homeVM = HomeVM()
     @StateObject private var searchVM = SearchVM()
     @Environment(\.scenePhase) private var scenePhase
