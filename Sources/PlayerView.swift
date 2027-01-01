@@ -117,6 +117,10 @@ private final class StreamPlayerController: ObservableObject {
                 switch it.status {
                 case .readyToPlay:
                     self.isLoading = false
+                    let ps = it.presentationSize
+                    if ps.width > 0, ps.height > 0 {
+                        OrientationController.apply(ps.width > ps.height ? .landscape : .portrait)
+                    }
                     if let seek = self.pendingSeek, seek > 1 {
                         let dur = it.duration.seconds
                         let target = (dur.isFinite && dur > 0) ? min(seek, max(0, dur - 3)) : seek

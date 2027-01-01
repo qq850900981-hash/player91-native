@@ -137,8 +137,14 @@ func coverCard(_ card: MovieCard, encryptedCover: Bool) -> some View {
     .glassCard(cornerRadius: 18)
 }
 
-struct FlowTags: Layout {
+struct FlowTags<Content: View>: Layout {
     var spacing: CGFloat = 6
+    let content: Content
+
+    init(spacing: CGFloat = 6, @ViewBuilder content: () -> Content) {
+        self.spacing = spacing
+        self.content = content()
+    }
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let maxWidth = proposal.width ?? 300
         var x: CGFloat = 0, y: CGFloat = 0, rowH: CGFloat = 0
