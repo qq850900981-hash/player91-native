@@ -136,34 +136,3 @@ func coverCard(_ card: MovieCard, encryptedCover: Bool) -> some View {
     .padding(7)
     .glassCard(cornerRadius: 18)
 }
-
-struct FlowTags<Content: View>: Layout {
-    var spacing: CGFloat = 6
-    let content: Content
-
-    init(spacing: CGFloat = 6, @ViewBuilder content: () -> Content) {
-        self.spacing = spacing
-        self.content = content()
-    }
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let maxWidth = proposal.width ?? 300
-        var x: CGFloat = 0, y: CGFloat = 0, rowH: CGFloat = 0
-        for sub in subviews {
-            let sz = sub.sizeThatFits(.unspecified)
-            if x + sz.width > maxWidth && x > 0 { x = 0; y += rowH + spacing; rowH = 0 }
-            x += sz.width + spacing
-            rowH = max(rowH, sz.height)
-        }
-        return CGSize(width: maxWidth, height: y + rowH)
-    }
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        var x = bounds.minX, y = bounds.minY, rowH: CGFloat = 0
-        for sub in subviews {
-            let sz = sub.sizeThatFits(.unspecified)
-            if x + sz.width > bounds.maxX && x > bounds.minX { x = bounds.minX; y += rowH + spacing; rowH = 0 }
-            sub.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(sz))
-            x += sz.width + spacing
-            rowH = max(rowH, sz.height)
-        }
-    }
-}

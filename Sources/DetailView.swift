@@ -22,7 +22,7 @@ struct DetailView: View {
                         if !d.tags.isEmpty {
                             VStack(alignment: .leading, spacing: 8) {
                                 Text("标签").font(.headline).foregroundColor(.white)
-                                FlowTags(spacing: 8) {
+                                LazyVGrid(columns: [GridItem(.adaptive(minimum: 82), spacing: 8)], alignment: .leading, spacing: 8) {
                                     ForEach(d.tags.prefix(24), id: \.self) { t in
                                         Text(t).font(.caption).foregroundColor(.white.opacity(0.85))
                                             .padding(.horizontal, 10).padding(.vertical, 5)

@@ -41,7 +41,6 @@ private final class StreamPlayerController: ObservableObject {
     init(detail: MovieDetail, episode: EpisodeItem) {
         self.detail = detail
         self.episode = episode
-        super.init()
         do {
             try AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback, options: [.allowAirPlay])
             try AVAudioSession.sharedInstance().setActive(true)
@@ -90,7 +89,7 @@ private final class StreamPlayerController: ObservableObject {
 
         if detail.needsProxy || triedProxyFallback {
             isUsingProxy = true
-            StreamProxy.shared.makePlaybackURL(remoteURL: episode.url, referer: detail.streamReferer, origin: detail.streamOrigin, userAgent: SiteAPI.shared.ua) { [weak self] localURL in
+            StreamProxy.shared.makePlaybackURL(remoteURL: episode.url, referer: detail.streamReferer, origin: detail.streamOrigin, userAgent: SiteAPI.ua) { [weak self] localURL in
                 guard let self = self, gen == self.generation else { return }
                 if let u = localURL { self.buildPlayer(with: AVURLAsset(url: u), gen: gen) }
                 else { self.handleFailure("本地播放代理启动失败") }
@@ -164,7 +163,7 @@ private final class StreamPlayerController: ObservableObject {
             let gen = generation
             isLoading = true
             errorText = nil
-            StreamProxy.shared.makePlaybackURL(remoteURL: episode.url, referer: detail.streamReferer, origin: detail.streamOrigin, userAgent: SiteAPI.shared.ua) { [weak self] localURL in
+            StreamProxy.shared.makePlaybackURL(remoteURL: episode.url, referer: detail.streamReferer, origin: detail.streamOrigin, userAgent: SiteAPI.ua) { [weak self] localURL in
                 guard let self = self, gen == self.generation else { return }
                 if let u = localURL { self.buildPlayer(with: AVURLAsset(url: u), gen: gen) }
                 else { self.isLoading = false; self.errorText = message }

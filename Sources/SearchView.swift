@@ -113,7 +113,7 @@ struct SearchView: View {
                             if !vm.hotWords.isEmpty {
                                 VStack(alignment: .leading, spacing: 8) {
                                     Text("热门搜索 / 推荐标签").font(.caption).foregroundColor(.gray)
-                                    FlowTags(spacing: 8) {
+                                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 82), spacing: 8)], alignment: .leading, spacing: 8) {
                                         ForEach(vm.hotWords, id: \.self) { w in
                                             Button {
                                                 vm.query = w
