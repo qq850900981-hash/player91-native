@@ -3,21 +3,25 @@ import SwiftUI
 @main
 struct Video91App: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
-    @StateObject private var homeVM = HomeVM()
     @StateObject private var searchVM = SearchVM()
-    @Environment(\.scenePhase) private var scenePhase
+    @State private var selectedTab = 0
 
     var body: some Scene {
         WindowGroup {
-            TabView {
-                HomeView(vm: homeVM)
-                    .tabItem { Label("首页", systemImage: "square.grid.2x2.fill") }
+            TabView(selection: $selectedTab) {
+                FeedView(onOpenSearch: { selectedTab = 1 })
+                    .tabItem { Label("首页", systemImage: "house.fill") }
+                    .tag(0)
                 SearchView(vm: searchVM)
                     .tabItem { Label("搜索", systemImage: "magnifyingglass") }
+                    .tag(1)
                 HistoryView()
-                    .tabItem { Label("观看记录", systemImage: "clock.fill") }
+                    .tabItem { Label("记录", systemImage: "clock.fill") }
+                    .tag(2)
             }
-            .tint(AppTheme.accent)
+            .tint(.white)
+            .toolbarBackground(Color.black, for: .tabBar)
+            .toolbarBackground(.visible, for: .tabBar)
             .preferredColorScheme(.dark)
         }
     }
